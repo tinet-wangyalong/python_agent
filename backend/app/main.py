@@ -10,13 +10,15 @@ app = FastAPI(
 @app.get("/")
 def root():
     return {
-        "name": "AI Platform",
-        "version": "0.1.0"
+        "name": app.title,
+        "version": app.version,
+        "description": app.description
     }
 
 
 @app.get("/health")
 def health():
     return {
-        "status": "ok"
+        "status": "ok",
+        "service": "ai-platform-backend"
     }
