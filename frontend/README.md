@@ -1,0 +1,55 @@
+# Agent Platform 前端
+
+使用 Next.js 16 App Router、React 19 和 TypeScript。Axios 负责接口请求，Zustand 管理服务状态。
+
+## 本地开发
+
+建议使用 Node.js 22.13+（22.x）或 24 LTS 和 npm。首次运行时，在仓库根目录执行以下命令。
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+打开 [模型管理](http://localhost:3000/)。如果端口被占用，以终端显示的地址为准。
+
+首页通过 FastAPI 查询模型，支持按名称搜索、按服务商和状态筛选、分页、新增、查看详情、启停及删除。刷新页面会重新查询后端。当前后端将模型保存在进程内存中，重启后会恢复初始数据。
+
+在另一个终端中从仓库根目录启动后端，可访问 [服务状态](http://localhost:3000/health) 检查连接。详见 [后端说明](../backend/README.md)。
+
+```bash
+cd backend
+uv sync --locked
+uv run uvicorn app.main:app --reload
+```
+
+## 路由和接口
+
+| 用途 | 浏览器请求 | FastAPI 路径 |
+| --- | --- | --- |
+| 模型列表 | `GET /api/v1/models` | `/api/v1/models` |
+| 新增模型 | `POST /api/v1/models` | `/api/v1/models` |
+| 查看详情 | `GET /api/v1/models/{id}` | `/api/v1/models/{id}` |
+| 启用或停用 | `PUT /api/v1/models/{id}` | `/api/v1/models/{id}` |
+| 删除模型 | `DELETE /api/v1/models/{id}` | `/api/v1/models/{id}` |
+| `/health` 服务状态 | `GET /api/health` | `/health` |
+
+`next.config.ts` 将接口请求转发到 `http://127.0.0.1:8000`。需要更换后端时，将 `.env.example` 复制为 `.env.local`，修改 `BACKEND_URL` 并重启开发服务。生产环境请在构建前设置该变量。
+
+## 代码入口
+
+- `src/app/layout.tsx` 定义全局布局，`src/app/page.tsx` 对应首页。新增页面时按路径创建目录和 `page.tsx`，例如 `src/app/agents/page.tsx` 对应 `/agents`。
+- `src/api/client.ts` 配置 Axios 实例。请求路径已带有 `/api` 前缀，调用模型列表时使用 `/v1/models`。
+- `src/api/models.ts` 封装模型接口。新增时通过查询参数传入 `id`、`name`、`provider`，通过 JSON 请求体传入 `enabled`。启停时通过查询参数传入 `enabled`。
+- `src/stores/models.ts` 管理列表请求、筛选条件和全局统计，`src/stores/health.ts` 保存服务状态。使用 React Hooks 或浏览器交互的组件需要声明 `"use client"`。
+
+## 常用命令
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run dev` | 启动开发服务 |
+| `npm run lint` | 执行 ESLint |
+| `npm run typecheck` | 生成路由类型并检查 TypeScript |
+| `npm run build` | 构建生产版本 |
+| `npm start` | 启动已构建的生产版本 |

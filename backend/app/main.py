@@ -1,10 +1,14 @@
 from fastapi import FastAPI
 
+from app.routers.models import router
+
 app = FastAPI(
     title="AI Platform",
     description="AI 应用平台后端服务",
     version="0.1.0"
 )
+
+app.include_router(router)
 
 
 @app.get("/")

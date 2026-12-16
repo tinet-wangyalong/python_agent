@@ -1,0 +1,148 @@
+:root {
+  --text: #101010;
+  --muted: #626262;
+  --line: #e6e6e6;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font: 14px/20px system-ui, sans-serif;
+  background: #fbfbfb;
+}
+
+main, dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(768px, calc(100% - 44px));
+  margin: 23px auto;
+}
+
+header, footer, .actions, button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  padding-left: 28px;
+  background: url("/icon.svg") no-repeat left center / 20px;
+}
+
+h1, h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+p, footer, small, .muted { color: var(--muted); margin: 0; }
+.online { color: #006d32; }
+.danger { color: #eb2020; }
+a { color: inherit; }
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  padding: 4px 14px;
+  border-radius: 20px;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+button:hover { background: #f3f3f3; color: var(--text); }
+button.danger:hover { color: #d00; background: #fff0f0; }
+.primary { background: #0d0d0d; color: white; align-self: center; padding-inline: 13px; }
+.primary:hover { background: #333; color: white; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.stats, .filters { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+.stats div { background: #f3f3f3; border-radius: 8px; padding: 7px 8px; color: var(--muted); }
+strong {
+  display: block;
+  font-size: 20px;
+  line-height: 28px;
+  margin-top: 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+input:not([type="checkbox"]), select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  font: inherit;
+  border-radius: 22px;
+  border: 1px solid #ddd;
+  padding: 0 17px;
+  background-color: white;
+  color: var(--text);
+}
+
+input[type="search"] { font-size: 16px; }
+input::placeholder { color: #929292; }
+select {
+  appearance: none;
+  padding-right: 36px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='m2 5 5 5 5-5' stroke='%238b8b8b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 16px center;
+  cursor: pointer;
+}
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+th, td { padding: 8px 8px 8px 0; font-weight: 400; overflow-wrap: anywhere; }
+th:first-child { width: 31%; }
+th:nth-child(2) { width: 22%; }
+th:last-child { width: 148px; text-align: right; padding-right: 0; }
+td { font-size: 12px; line-height: 16px; vertical-align: top; border-top: 1px solid #f3f3f3; }
+td:last-child { vertical-align: middle; padding: 0; }
+small { display: block; font-size: inherit; }
+.actions { justify-content: flex-end; gap: 4px; font-size: 14px; line-height: 20px; }
+td button { padding-inline: 10px; }
+.empty { padding: 20px; text-align: center; }
+footer { margin-top: -2px; flex-wrap: wrap; gap: 4px; }
+
+dialog { width: min(400px, 92vw); padding: 24px; color: inherit; }
+dialog::backdrop { background: #0005; }
+dialog > p { margin: 16px 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; margin: 20px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+form { display: grid; gap: 16px; }
+form input:not([type="checkbox"]) { display: block; margin-top: 5px; border-radius: 8px; }
+input[type="checkbox"] { accent-color: black; vertical-align: middle; }
+
+@media (max-width: 560px) {
+  main { margin: 12px auto; width: calc(100% - 20px); padding: 12px; }
+  .brand { padding-left: 0; background: none; }
+  .brand p, main > p { font-size: 12px; }
+  th { font-size: 13px; }
+  th:first-child { width: auto; }
+  th:nth-child(2) { width: 22%; }
+  th:nth-child(3) { width: 38px; }
+  th:last-child { width: 106px; }
+  .actions button { padding: 7px; font-size: 13px; }
+  td .actions button { padding-inline: 5px; }
+  footer .actions { order: 1; width: 100%; justify-content: center; }
+  .actions { gap: 1px; }
+  select { padding-left: 12px; }
+}
