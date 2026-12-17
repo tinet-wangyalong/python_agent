@@ -1,4 +1,4 @@
-# Agent Platform 前端
+# AI Platform 前端
 
 使用 Next.js 16 App Router、React 19、TypeScript 和 Semi Design。Axios 负责接口请求，页面通过 React Hooks 管理状态。
 
@@ -14,15 +14,19 @@ npm run dev
 
 打开 [模型管理](http://localhost:3000/)。如果端口被占用，以终端显示的地址为准。
 
-首页通过 FastAPI 查询模型，支持按名称搜索、按服务商和状态筛选、分页、新增、查看详情、启停及删除。刷新页面会重新查询后端。当前后端将模型保存在进程内存中，重启后会恢复初始数据。
+首页通过 FastAPI 查询模型，支持按 ID 精确查询、按名称搜索、按服务商和状态筛选、分页、新增、查看详情、启停及删除。刷新页面会重新查询后端。当前后端将模型保存在进程内存中，重启后会恢复初始数据。
 
-在另一个终端中从仓库根目录启动后端，可访问 [服务状态](http://localhost:3000/health) 检查连接。详见 [后端说明](../backend/README.md)。
+另开终端按[后端说明](../backend/README.md)启动 FastAPI，再访问[服务状态](http://localhost:3000/health)检查连接。
 
-```bash
-cd backend
-uv sync --locked
-uv run uvicorn app.main:app --reload
-```
+## 联调说明
+
+列表通过查询参数组合筛选。模型 ID 和服务商精确匹配，名称按子串匹配，字符串均区分大小写。清空筛选项后不会发送对应参数。
+
+- 新增模型通过 JSON 请求体发送 `id`、`name`、`provider` 和 `enabled`。
+- 启用或停用通过 JSON 请求体发送 `{"enabled":true}` 或 `{"enabled":false}`。
+- 删除成功返回 204，无需解析响应体。
+
+详见[后端请求示例](../backend/README.md#请求示例)。
 
 ## 路由和接口
 
@@ -41,7 +45,7 @@ uv run uvicorn app.main:app --reload
 
 - `src/app/layout.tsx` 定义全局布局，`src/app/page.tsx` 对应首页。新增页面时按路径创建目录和 `page.tsx`，例如 `src/app/agents/page.tsx` 对应 `/agents`。
 - `src/api/client.ts` 配置 Axios 实例。请求路径已带有 `/api` 前缀，调用模型列表时使用 `/v1/models`。
-- `src/api/models.ts` 封装模型接口。新增时通过查询参数传入 `id`、`name`、`provider`，通过 JSON 请求体传入 `enabled`。启停时通过查询参数传入 `enabled`。
+- `src/api/models.ts` 封装模型接口。
 - `src/app/models/page.tsx` 对应 `/models`，首页复用这个页面。使用 Semi Table 的受控分页，翻页时请求后端对应页。新增和详情分别使用 `add-model.tsx` 和 `model-detail.tsx` 中的 Semi 弹窗。
 - 模型页面直接使用接口返回的 `items` 和 `total`，在页面内管理请求、筛选条件和统计。当前接口没有统计字段，刷新统计时会按需分批读取未筛选的模型。
 - `src/app/health/page.tsx` 在页面内管理健康检查状态。需要跨页面共享同一份状态时再引入全局 Store。

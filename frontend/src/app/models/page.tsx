@@ -22,6 +22,7 @@ export default function ModelsPage() {
   const [overview, setOverview] = useState<Overview>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [modelId, setModelId] = useState("");
   const [keyword, setKeyword] = useState("");
   const [detailId, setDetailId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -66,13 +67,15 @@ export default function ModelsPage() {
 
   useEffect(() => {
     const search = keyword.trim() || undefined;
-    if (search === query.keyword || saving) return;
-    const timer = setTimeout(() => load({ ...query, page: 1, keyword: search }), 300);
+    const id = modelId.trim() || undefined;
+    if (saving || (search === query.keyword && id === query.id)) return;
+    const timer = setTimeout(() => load({ ...query, page: 1, id, keyword: search }), 300);
     return () => clearTimeout(timer);
-  }, [keyword, query, saving]);
+  }, [keyword, modelId, query, saving]);
 
   function onAdded() {
     setKeyword("");
+    setModelId("");
     // 后端把新模型追加在末页。
     load({ page: Math.ceil(((overview?.total ?? 0) + 1) / pageSize) }, true);
     Toast.success("已添加模型");
@@ -110,6 +113,8 @@ export default function ModelsPage() {
       <div className={styles.filters}>
         <Input prefix={<IconSearch />} placeholder="搜索模型名称" aria-label="搜索模型名称"
           maxLength={100} showClear disabled={saving} value={keyword} onChange={setKeyword} />
+        <Input placeholder="精确匹配模型 ID" aria-label="模型 ID"
+          showClear disabled={saving} value={modelId} onChange={setModelId} />
         <span hidden id="provider-label">服务商</span>
         <Select aria-labelledby="provider-label" value={query.provider ?? ""} disabled={saving}
           onChange={value => load({ ...query, page: 1, provider: value ? String(value) : undefined })}>
@@ -161,7 +166,7 @@ export default function ModelsPage() {
 
 // 列表接口没有全局统计和服务商选项，优先复用已返回的完整列表。
 async function getOverview(query: ModelQuery, list: ModelListResponse, signal: AbortSignal) {
-  const filtered = query.keyword || query.provider || query.enabled !== undefined;
+  const filtered = query.id || query.keyword || query.provider || query.enabled !== undefined;
   let batch = !filtered && list.items.length === list.total
     ? list
     : await getModels({ page: 1 }, signal, 100);

@@ -1,6 +1,6 @@
 # AI Platform 后端服务
 
-AI Platform 是一个 AI 应用平台。本服务目前提供两个 HTTP 接口，可查询服务名称、版本和简介，也可检查服务是否正常响应。
+服务入口为 `app/main.py`。模型管理接口在 `app/routers/models.py` 中定义，初始数据来自 `app/mocks/models.py`。数据只保存在进程内存中，重启或自动重载后会恢复初始值。
 
 ## 技术栈与 Python 版本
 
@@ -19,6 +19,21 @@ uv sync --locked
 ```
 
 首次运行时，uv 会在 `backend/.venv` 创建虚拟环境，并安装 `uv.lock` 中锁定的依赖。后续使用 `uv run` 即可，无需手动激活虚拟环境。
+
+## 更新依赖和 uv.lock
+
+以下命令均在 `backend/` 目录执行。
+
+| 场景 | 命令 |
+| --- | --- |
+| 首次拉取项目或 CI 安装依赖，锁文件过期时直接报错 | `uv sync --locked` |
+| 手动修改了 `pyproject.toml`，同步锁文件和虚拟环境 | `uv sync` |
+| 只更新锁文件 | `uv lock` |
+| 检查锁文件是否与项目配置一致 | `uv lock --check` |
+| 添加或移除依赖，同时更新项目配置、锁文件和环境 | `uv add 包名` / `uv remove 包名` |
+| 主动升级到版本约束允许的最新版本并同步环境 | `uv sync --upgrade` |
+
+依赖变更后，检查并一起提交 `pyproject.toml` 和 `uv.lock` 的相关改动。
 
 ## 启动开发服务
 
@@ -41,10 +56,50 @@ uv run uvicorn app.main:app --reload
 
 ## 接口列表
 
-| 方法 | 路径 | 用途 | 返回字段 |
-| --- | --- | --- | --- |
-| GET | [`/`](http://127.0.0.1:8000/) | 查询服务基本信息 | `name`、`version`、`description` |
-| GET | [`/health`](http://127.0.0.1:8000/health) | 检查服务是否正常响应 | `status`、`service` |
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/` | 查询服务名称、版本和简介 |
+| GET | `/health` | 检查服务是否正常响应 |
+| GET | `/api/v1/models` | 分页查询，返回 `items`、`total`、`page`、`page_size` |
+| GET | `/api/v1/models/{model_id}` | 按 ID 查询模型详情 |
+| POST | `/api/v1/models` | 新增模型，返回创建的模型 |
+| PUT | `/api/v1/models/{model_id}` | 更新启用状态，返回更新后的模型 |
+| DELETE | `/api/v1/models/{model_id}` | 删除模型，成功返回 204，无响应体 |
+
+列表查询支持组合使用以下可选参数。字符串匹配区分大小写。
+
+| 参数 | 说明 |
+| --- | --- |
+| `id`、`provider` | 分别精确匹配模型标识和服务商 |
+| `keyword` | 匹配名称中包含的文字，最长 100 个字符 |
+| `enabled` | `true` 或 `false`，省略时包含两种状态 |
+| `page` | 页码，从 1 开始，默认 1 |
+| `page_size` | 每页 1 到 100 条，默认 10 |
+
+## 请求示例
+
+后端启动后可在新终端中依次执行。新增时 `id`、`name`、`provider` 均为必填非空字符串，`enabled` 默认为 `true`。启停时必须在 JSON 中传入 `enabled`。
+
+```bash
+url=http://127.0.0.1:8000/api/v1/models
+
+# 查询已启用的 OpenAI 模型
+curl "$url?provider=openai&enabled=true&page=1&page_size=10"
+
+# 新增并查看示例模型
+curl -X POST "$url" -H 'Content-Type: application/json' \
+  -d '{"id":"demo-model","name":"Demo","provider":"local","enabled":false}'
+curl "$url/demo-model"
+
+# 启用示例模型
+curl -X PUT "$url/demo-model" -H 'Content-Type: application/json' \
+  -d '{"enabled":true}'
+
+# 仅在上面的新增成功后删除该示例模型
+curl -i -X DELETE "$url/demo-model"
+```
+
+查询详情、启停或删除不存在的模型返回 404，新增重复 ID 返回 409，参数校验失败返回 422。
 
 ## Swagger 接口文档
 

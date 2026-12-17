@@ -10,6 +10,7 @@ export type Model = {
 
 export type ModelQuery = {
   page: number;
+  id?: string;
   keyword?: string;
   provider?: string;
   enabled?: boolean;
@@ -39,13 +40,13 @@ export async function getModel(id: string, signal: AbortSignal) {
   return data;
 }
 
-export async function createModel({ enabled, ...params }: Model) {
-  const { data } = await api.post<Model>(path, { enabled }, { params });
+export async function createModel(model: Model) {
+  const { data } = await api.post<Model>(path, model);
   return data;
 }
 
 export async function setModelEnabled(id: string, enabled: boolean) {
-  const { data } = await api.put<Model>(modelPath(id), null, { params: { enabled } });
+  const { data } = await api.put<Model>(modelPath(id), { enabled });
   return data;
 }
 

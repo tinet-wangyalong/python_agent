@@ -12,14 +12,15 @@ router = APIRouter(
 # 查询列表
 @router.get("/models")
 def get_models(
+    id: Annotated[str | None, Query(description="模型ID")] = None,
     keyword: Annotated[str | None, Query(max_length=100, description="搜索关键词")] = None,
     provider: Annotated[str | None, Query(description="提供商")] = None,
     enabled: Annotated[bool | None, Query(description="是否启用")] = None,
     page: Annotated[int, Query(ge=1, description="页码，从1开始")] = 1,
     page_size: Annotated[int, Query(ge=1, le=100, description="每页显示的模型数量，最大为100")] = 10
 ):
-    records = [items for items in models if (keyword is None or keyword.lower() in items["name"].lower()) and
-     (provider is None or provider.lower() == items["provider"].lower()) and
+    records = [items for items in models if (id is None or id == items["id"]) and (keyword is None or keyword in items["name"]) and
+     (provider is None or provider == items["provider"]) and
      (enabled is None or enabled == items["enabled"])]
 
     start = (page - 1) * page_size
@@ -44,15 +45,13 @@ def get_current_models(model_id: str):
 # 新增
 @router.post("/models")
 def add_models(
-    id: str,
-    name: str,
-    provider: str,
+    id: Annotated[str, Body(min_length=1)],
+    name: Annotated[str, Body(min_length=1)],
+    provider: Annotated[str, Body(min_length=1)],
     enabled: Annotated[bool, Body(embed=True)] = True
 ):
     if any(item["id"] == id for item in models):
         raise HTTPException(status_code=409, detail="模型ID已存在")
-    if id == "" or name == "" or provider == "" or type(id) != str or type(name) != str or type(provider) != str or type(enabled) != bool:
-        raise HTTPException(status_code=422, detail="模型ID、名称和提供商不能为空且必须为字符串类型，enabled必须为布尔类型")
 
     data = {
         "id": id,
@@ -67,10 +66,8 @@ def add_models(
 @router.put("/models/{model_id}")
 def update_models(
     model_id: str,
-    enabled: bool
+    enabled: Annotated[bool, Body(embed=True)]
 ):
-    if not any(model_id == item["id"] for item in models):
-        raise HTTPException(status_code=404, detail="模型不存在")
     result = next((item for item in models if item["id"] == model_id), None)
     if result is None:
         raise HTTPException(status_code=404, detail="模型不存在")
