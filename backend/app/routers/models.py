@@ -43,13 +43,12 @@ def get_current_models(model_id: str):
     return result
 
 # 新增
-@router.post("/models")
+@router.post("/models", status_code=201)
 def add_models(
     id: Annotated[str, Body(min_length=1)],
     name: Annotated[str, Body(min_length=1)],
     provider: Annotated[str, Body(min_length=1)],
     enabled: Annotated[bool, Body(embed=True)] = True,
-    status_code=201
 ):
     if any(item["id"] == id for item in models):
         raise HTTPException(status_code=409, detail="模型ID已存在")
