@@ -5,7 +5,7 @@ from app.routers.models import router
 app = FastAPI(
     title="AI Platform",
     description="AI 应用平台后端服务",
-    version="0.2.0"
+    version="0.3.0"
 )
 
 app.include_router(router)

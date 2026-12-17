@@ -37,7 +37,7 @@ export default function AddModel({ providers, disabled, onAdded }: Props) {
           <Form.Input field="id" label="模型标识" placeholder="例如 gpt-4o" maxLength={100}
             rules={[
               { required: true, whitespace: true, message: "请输入模型标识" },
-              { pattern: /^(?!\s*\.{1,2}\s*$)[^/]*$/, message: "标识不能包含 /，也不能为 . 或 .." },
+              { pattern: /^(?!\.{1,2}$)[^\s/]+$/, message: "标识不能包含空白字符或 /，也不能为 . 或 .." },
             ]} />
           <Form.AutoComplete field="provider" label="服务商" data={providers} placeholder="例如 openai"
             style={{ width: "100%" }} rules={[

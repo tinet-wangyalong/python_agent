@@ -1,8 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException, Query
-
 from app.mocks.models import models
+from app.schemas.models import (
+    ModelCreate,
+    ModelListResponse,
+    ModelQuery,
+    ModelResponse,
+    ModelStatusUpdate,
+)
+from fastapi import APIRouter, HTTPException, Query
 
 router = APIRouter(
     prefix="/api/v1",
@@ -10,40 +16,33 @@ router = APIRouter(
 )
 
 # 查询列表
-@router.get("/models")
-def get_models(
-    id: Annotated[str | None, Query(description="模型ID")] = None,
-    keyword: Annotated[str | None, Query(max_length=100, description="搜索关键词")] = None,
-    provider: Annotated[str | None, Query(description="提供商")] = None,
-    enabled: Annotated[bool | None, Query(description="是否启用")] = None,
-    page: Annotated[int, Query(ge=1, description="页码，从1开始")] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100, description="每页显示的模型数量，最大为100")] = 10
-):
+@router.get("/models", response_model=ModelListResponse)
+def get_models(data: Annotated[ModelQuery, Query()]):
     records = [
     item for item in models
-    if (id is None or id == item["id"])
+    if (data.id is None or data.id == item["id"])
     and (
-        keyword is None
-        or keyword.lower() in item["name"].lower()
-        or keyword.lower() in item["id"].lower()
+        data.keyword is None
+        or data.keyword.lower() in item["name"].lower()
+        or data.keyword.lower() in item["id"].lower()
     )
-    and (provider is None or provider == item["provider"])
-    and (enabled is None or enabled == item["enabled"])
+    and (data.provider is None or data.provider == item["provider"])
+    and (data.enabled is None or data.enabled == item["enabled"])
 ]
 
-    start = (page - 1) * page_size
-    end = start + page_size
+    start = (data.page - 1) * data.page_size
+    end = start + data.page_size
     result = records[start:end]
 
-    return {
-        "items":result,
-        "total": len(records),
-        "page": page,
-        "page_size": page_size
-    }
+    return ModelListResponse.model_validate({
+        "data": result,
+        "total":len(records),
+        "page":data.page,
+        "page_size":data.page_size
+    })
 
 # 查询详情
-@router.get("/models/{model_id}")
+@router.get("/models/{model_id}", response_model=ModelResponse)
 def get_current_models(model_id: str):
     result = next((item for item in models if item["id"] == model_id), None)
     if result is None:
@@ -51,36 +50,26 @@ def get_current_models(model_id: str):
     return result
 
 # 新增
-@router.post("/models", status_code=201)
-def add_models(
-    id: Annotated[str, Body(min_length=1, pattern=r"^[^\s/]+$")],
-    name: Annotated[str, Body(min_length=1, pattern=r"\S")],
-    provider: Annotated[str, Body(min_length=1, pattern=r"\S")],
-    enabled: Annotated[bool, Body(embed=True)] = True,
-):
-    if any(item["id"] == id for item in models):
+@router.post("/models", status_code=201, response_model=ModelResponse)
+def add_models(data: ModelCreate):
+    if any(item["id"] == data.id for item in models):
         raise HTTPException(status_code=409, detail="模型ID已存在")
 
-    data = {
-        "id": id,
-        "name": name,
-        "provider": provider,
-        "enabled": enabled
-    }
-    models.append(data)
+    info = data.model_dump()
+    models.append(info)
     return data
 
 # 启停
-@router.patch("/models/{model_id}")
+@router.patch("/models/{model_id}", response_model=ModelResponse)
 def update_models(
     model_id: str,
-    enabled: Annotated[bool, Body(embed=True)]
+    data:ModelStatusUpdate
 ):
     result = next((item for item in models if item["id"] == model_id), None)
     if result is None:
         raise HTTPException(status_code=404, detail="模型不存在")
 
-    result["enabled"] = enabled
+    result["enabled"] = data.enabled
     return result
 
 # 删除

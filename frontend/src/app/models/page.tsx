@@ -132,7 +132,7 @@ export default function ModelsPage() {
       </div>
 
       {error && <Banner type="danger" description={error} closeIcon={null} />}
-      <Table<Model> rowKey="id" loading={loading} dataSource={error ? [] : list?.items ?? []}
+      <Table<Model> rowKey="id" loading={loading} dataSource={error ? [] : list?.data ?? []}
         empty={loading || error ? null : <Empty description={overview?.total ? "没有匹配的模型" : "暂无模型"} />}
         pagination={!error && { currentPage: query.page, pageSize, total: list?.total ?? 0, disabled: saving,
           onPageChange: page => load({ ...query, page }) }}
@@ -167,13 +167,13 @@ export default function ModelsPage() {
 // 列表接口没有全局统计和服务商选项，优先复用已返回的完整列表。
 async function getOverview(query: ModelQuery, list: ModelListResponse, signal: AbortSignal) {
   const filtered = query.id || query.keyword || query.provider || query.enabled !== undefined;
-  let batch = !filtered && list.items.length === list.total
+  let batch = !filtered && list.data.length === list.total
     ? list
     : await getModels({ page: 1 }, signal, 100);
   const providers = new Set<string>();
   let enabled = 0;
   while (true) {
-    for (const model of batch.items) {
+    for (const model of batch.data) {
       providers.add(model.provider);
       if (model.enabled) enabled++;
     }

@@ -8,6 +8,8 @@ export type Model = {
   enabled: boolean;
 };
 
+export type ModelCreate = Omit<Model, "enabled"> & { enabled?: boolean };
+
 export type ModelQuery = {
   page: number;
   id?: string;
@@ -17,7 +19,7 @@ export type ModelQuery = {
 };
 
 export type ModelListResponse = {
-  items: Model[];
+  data: Model[];
   total: number;
   page: number;
   page_size: number;
@@ -40,7 +42,7 @@ export async function getModel(id: string, signal: AbortSignal) {
   return data;
 }
 
-export async function createModel(model: Model) {
+export async function createModel(model: ModelCreate) {
   const { data } = await api.post<Model>(path, model);
   return data;
 }
@@ -58,7 +60,13 @@ export function modelError(error: unknown, fallback: string) {
   if (isAxiosError(error)) {
     const detail = error.response?.data?.detail;
     if (typeof detail === "string") return detail;
-    if (error.response?.status === 422) return "请检查模型信息是否填写正确。";
+    if (error.response?.status === 422) {
+      const issue = Array.isArray(detail) ? detail[0] : undefined;
+      if (issue?.type === "value_error" && typeof issue.msg === "string") {
+        return issue.msg.replace(/^Value error, /, "");
+      }
+      return "请检查模型信息是否填写正确。";
+    }
     if (!error.response) return "无法连接后端服务，请稍后重试。";
   }
   return fallback;

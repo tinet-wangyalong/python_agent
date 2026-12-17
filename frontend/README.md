@@ -20,10 +20,11 @@ npm run dev
 
 ## 联调说明
 
-列表通过查询参数组合筛选。`id` 和 `provider` 区分大小写并精确匹配。`keyword` 在名称或 ID 中查找子串，忽略大小写。清空筛选项后不会发送对应参数。
+列表通过查询参数组合筛选。默认每页 10 条，关键词最多 100 个字符。`id` 和 `provider` 区分大小写并精确匹配。`keyword` 在名称或 ID 中查找子串，忽略大小写。清空筛选项后不会发送对应参数。
 
-- 新增模型通过 JSON 请求体发送 `id`、`name`、`provider` 和 `enabled`。
+- 新增模型通过 JSON 请求体发送 `id`、`name`、`provider` 和 `enabled`。省略 `enabled` 时后端默认启用。模型 ID 不能包含空白字符或 `/`，表单还会拦截路径片段 `.` 和 `..`。
 - 启停开关使用 `PATCH`，JSON 请求体为 `{"enabled":true}` 或 `{"enabled":false}`。成功后刷新列表和统计。
+- 详情、新增和启停返回单个模型。列表响应中的 `data` 是当前页的模型数组，`total` 是筛选后的总数，`page` 和 `page_size` 表示当前页码和每页条数。
 - 删除成功返回 204，无需解析响应体。
 
 详见[后端请求示例](../backend/README.md#请求示例)。
@@ -47,7 +48,7 @@ npm run dev
 - `src/api/client.ts` 配置 Axios 实例。请求路径已带有 `/api` 前缀，调用模型列表时使用 `/v1/models`。
 - `src/api/models.ts` 封装模型接口。
 - `src/app/models/page.tsx` 对应 `/models`，首页复用这个页面。使用 Semi Table 的受控分页，翻页时请求后端对应页。新增和详情分别使用 `add-model.tsx` 和 `model-detail.tsx` 中的 Semi 弹窗。
-- 模型页面直接使用接口返回的 `items` 和 `total`，在页面内管理请求、筛选条件和统计。当前接口没有统计字段，刷新统计时会按需分批读取未筛选的模型。
+- 模型页面直接使用接口返回的 `data` 和 `total`，在页面内管理请求、筛选条件和统计。当前接口没有统计字段，刷新统计时会按需分批读取未筛选的模型。
 - `src/app/health/page.tsx` 在页面内管理健康检查状态。需要跨页面共享同一份状态时再引入全局 Store。
 
 ## 常用命令
