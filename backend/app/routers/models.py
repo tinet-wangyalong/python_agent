@@ -63,7 +63,7 @@ def add_models(
     return data
 
 # 启停
-@router.put("/models/{model_id}")
+@router.patch("/models/{model_id}")
 def update_models(
     model_id: str,
     enabled: Annotated[bool, Body(embed=True)]
