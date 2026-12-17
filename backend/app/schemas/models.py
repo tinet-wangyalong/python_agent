@@ -7,7 +7,7 @@ class ModelCreate(BaseModel):
     id: str = Field(
         description="模型ID"
     )
-    @field_validator(id)
+    @field_validator("id")
     @classmethod
     def validate_id(cls, value: str): 
         if not value.strip():
@@ -71,7 +71,7 @@ class ModelResponse(BaseModel):
     enabled: bool
 
 class ModelListResponse(BaseModel):
-    data: list[ModelResponse]
+    items: list[ModelResponse]
     total: int
     page: int
     page_size: int
