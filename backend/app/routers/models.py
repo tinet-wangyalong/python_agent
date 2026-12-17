@@ -19,9 +19,17 @@ def get_models(
     page: Annotated[int, Query(ge=1, description="页码，从1开始")] = 1,
     page_size: Annotated[int, Query(ge=1, le=100, description="每页显示的模型数量，最大为100")] = 10
 ):
-    records = [items for items in models if (id is None or id == items["id"]) and (keyword is None or keyword in items["name"]) and
-     (provider is None or provider == items["provider"]) and
-     (enabled is None or enabled == items["enabled"])]
+    records = [
+    item for item in models
+    if (id is None or id == item["id"])
+    and (
+        keyword is None
+        or keyword.lower() in item["name"].lower()
+        or keyword.lower() in item["id"].lower()
+    )
+    and (provider is None or provider == item["provider"])
+    and (enabled is None or enabled == item["enabled"])
+]
 
     start = (page - 1) * page_size
     end = start + page_size
@@ -45,9 +53,9 @@ def get_current_models(model_id: str):
 # 新增
 @router.post("/models", status_code=201)
 def add_models(
-    id: Annotated[str, Body(min_length=1)],
-    name: Annotated[str, Body(min_length=1)],
-    provider: Annotated[str, Body(min_length=1)],
+    id: Annotated[str, Body(min_length=1, pattern=r"^[^\s/]+$")],
+    name: Annotated[str, Body(min_length=1, pattern=r"\S")],
+    provider: Annotated[str, Body(min_length=1, pattern=r"\S")],
     enabled: Annotated[bool, Body(embed=True)] = True,
 ):
     if any(item["id"] == id for item in models):
