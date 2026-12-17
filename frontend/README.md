@@ -1,6 +1,6 @@
 # Agent Platform 前端
 
-使用 Next.js 16 App Router、React 19 和 TypeScript。Axios 负责接口请求，Zustand 管理服务状态。
+使用 Next.js 16 App Router、React 19、TypeScript 和 Semi Design。Axios 负责接口请求，页面通过 React Hooks 管理状态。
 
 ## 本地开发
 
@@ -42,7 +42,9 @@ uv run uvicorn app.main:app --reload
 - `src/app/layout.tsx` 定义全局布局，`src/app/page.tsx` 对应首页。新增页面时按路径创建目录和 `page.tsx`，例如 `src/app/agents/page.tsx` 对应 `/agents`。
 - `src/api/client.ts` 配置 Axios 实例。请求路径已带有 `/api` 前缀，调用模型列表时使用 `/v1/models`。
 - `src/api/models.ts` 封装模型接口。新增时通过查询参数传入 `id`、`name`、`provider`，通过 JSON 请求体传入 `enabled`。启停时通过查询参数传入 `enabled`。
-- `src/stores/models.ts` 管理列表请求、筛选条件和全局统计，`src/stores/health.ts` 保存服务状态。使用 React Hooks 或浏览器交互的组件需要声明 `"use client"`。
+- `src/app/models/page.tsx` 对应 `/models`，首页复用这个页面。使用 Semi Table 的受控分页，翻页时请求后端对应页。新增和详情分别使用 `add-model.tsx` 和 `model-detail.tsx` 中的 Semi 弹窗。
+- 模型页面直接使用接口返回的 `items` 和 `total`，在页面内管理请求、筛选条件和统计。当前接口没有统计字段，刷新统计时会按需分批读取未筛选的模型。
+- `src/app/health/page.tsx` 在页面内管理健康检查状态。需要跨页面共享同一份状态时再引入全局 Store。
 
 ## 常用命令
 

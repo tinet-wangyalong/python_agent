@@ -1,5 +1,1 @@
-import ModelList from "./model-list";
-
-export default function HomePage() {
-  return <ModelList />;
-}
+export { default } from "./models/page";

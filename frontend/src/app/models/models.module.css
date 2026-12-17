@@ -1,0 +1,19 @@
+.header { display: flex; align-items: center; justify-content: space-between; }
+.brand { padding-left: 42px; background: url("/icon.svg") no-repeat left center / 30px; }
+.stats, .filters { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+.stats div { padding: 14px 18px; border-radius: 8px; background: var(--semi-color-fill-0); color: var(--semi-color-text-2); }
+.stats strong { display: block; color: var(--semi-color-text-0); font-size: 25px; margin-top: 4px; }
+.stats div:nth-child(2) strong { color: var(--semi-color-success); }
+.filters { grid-template-columns: minmax(0, 1fr) 180px 140px auto; }
+.models :global(.semi-table) { min-width: 540px; table-layout: fixed; }
+.models td { overflow-wrap: anywhere; }
+.actions { width: 100%; justify-content: flex-end; margin-top: 12px; }
+
+@media (max-width: 700px) {
+  .brand { padding: 0; background: none; }
+  .stats, .filters { gap: 8px; }
+  .stats div { padding: 10px; font-size: 13px; }
+  .filters { grid-template-columns: 1fr 1fr auto; }
+  .filters > :first-child { grid-column: 1 / -1; }
+  .models :global(.semi-table-pagination-outer) { flex-wrap: wrap; gap: 8px; }
+}
