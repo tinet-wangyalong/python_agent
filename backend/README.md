@@ -62,23 +62,23 @@ uv run uvicorn app.main:app --reload
 | GET | `/health` | 检查服务是否正常响应 |
 | GET | `/api/v1/models` | 分页查询，返回 `items`、`total`、`page`、`page_size` |
 | GET | `/api/v1/models/{model_id}` | 按 ID 查询模型详情 |
-| POST | `/api/v1/models` | 新增模型，返回创建的模型 |
-| PUT | `/api/v1/models/{model_id}` | 更新启用状态，返回更新后的模型 |
+| POST | `/api/v1/models` | 新增模型，成功返回 201 和创建的模型 |
+| PATCH | `/api/v1/models/{model_id}` | 更新启用状态，成功返回 200 和更新后的模型 |
 | DELETE | `/api/v1/models/{model_id}` | 删除模型，成功返回 204，无响应体 |
 
-列表查询支持组合使用以下可选参数。字符串匹配区分大小写。
+列表查询支持组合使用以下可选参数。
 
 | 参数 | 说明 |
 | --- | --- |
-| `id`、`provider` | 分别精确匹配模型标识和服务商 |
-| `keyword` | 匹配名称中包含的文字，最长 100 个字符 |
+| `id`、`provider` | 分别精确匹配模型标识和服务商，区分大小写 |
+| `keyword` | 在名称或模型 ID 中匹配子串，忽略大小写，最长 100 个字符 |
 | `enabled` | `true` 或 `false`，省略时包含两种状态 |
 | `page` | 页码，从 1 开始，默认 1 |
 | `page_size` | 每页 1 到 100 条，默认 10 |
 
 ## 请求示例
 
-后端启动后可在新终端中依次执行。新增时 `id`、`name`、`provider` 均为必填非空字符串，`enabled` 默认为 `true`。启停时必须在 JSON 中传入 `enabled`。
+后端启动后可在新终端中依次执行。新增时 `id`、`name`、`provider` 均为必填字符串，不能全为空白。`id` 不能包含空白字符或 `/`。`enabled` 默认为 `true`。启停使用 `PATCH`，JSON 请求体中必须包含 `enabled`，传 `true` 启用，传 `false` 停用。
 
 ```bash
 url=http://127.0.0.1:8000/api/v1/models
@@ -92,7 +92,7 @@ curl -X POST "$url" -H 'Content-Type: application/json' \
 curl "$url/demo-model"
 
 # 启用示例模型
-curl -X PUT "$url/demo-model" -H 'Content-Type: application/json' \
+curl -X PATCH "$url/demo-model" -H 'Content-Type: application/json' \
   -d '{"enabled":true}'
 
 # 仅在上面的新增成功后删除该示例模型

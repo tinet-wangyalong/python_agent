@@ -46,7 +46,7 @@ export async function createModel(model: Model) {
 }
 
 export async function setModelEnabled(id: string, enabled: boolean) {
-  const { data } = await api.put<Model>(modelPath(id), { enabled });
+  const { data } = await api.patch<Model>(modelPath(id), { enabled });
   return data;
 }
 

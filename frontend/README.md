@@ -14,16 +14,16 @@ npm run dev
 
 打开 [模型管理](http://localhost:3000/)。如果端口被占用，以终端显示的地址为准。
 
-首页通过 FastAPI 查询模型，支持按 ID 精确查询、按名称搜索、按服务商和状态筛选、分页、新增、查看详情、启停及删除。刷新页面会重新查询后端。当前后端将模型保存在进程内存中，重启后会恢复初始数据。
+首页通过 FastAPI 查询模型，支持按 ID 精确查询、按名称或 ID 搜索、按服务商和状态筛选、分页、新增、查看详情、启停及删除。刷新页面会重新查询后端。当前后端将模型保存在进程内存中，重启后会恢复初始数据。
 
 另开终端按[后端说明](../backend/README.md)启动 FastAPI，再访问[服务状态](http://localhost:3000/health)检查连接。
 
 ## 联调说明
 
-列表通过查询参数组合筛选。模型 ID 和服务商精确匹配，名称按子串匹配，字符串均区分大小写。清空筛选项后不会发送对应参数。
+列表通过查询参数组合筛选。`id` 和 `provider` 区分大小写并精确匹配。`keyword` 在名称或 ID 中查找子串，忽略大小写。清空筛选项后不会发送对应参数。
 
 - 新增模型通过 JSON 请求体发送 `id`、`name`、`provider` 和 `enabled`。
-- 启用或停用通过 JSON 请求体发送 `{"enabled":true}` 或 `{"enabled":false}`。
+- 启停开关使用 `PATCH`，JSON 请求体为 `{"enabled":true}` 或 `{"enabled":false}`。成功后刷新列表和统计。
 - 删除成功返回 204，无需解析响应体。
 
 详见[后端请求示例](../backend/README.md#请求示例)。
@@ -35,7 +35,7 @@ npm run dev
 | 模型列表 | `GET /api/v1/models` | `/api/v1/models` |
 | 新增模型 | `POST /api/v1/models` | `/api/v1/models` |
 | 查看详情 | `GET /api/v1/models/{id}` | `/api/v1/models/{id}` |
-| 启用或停用 | `PUT /api/v1/models/{id}` | `/api/v1/models/{id}` |
+| 启用或停用 | `PATCH /api/v1/models/{id}` | `/api/v1/models/{id}` |
 | 删除模型 | `DELETE /api/v1/models/{id}` | `/api/v1/models/{id}` |
 | `/health` 服务状态 | `GET /api/health` | `/health` |
 
