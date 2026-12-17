@@ -61,7 +61,7 @@ uv run uvicorn app.main:app --reload
 | --- | --- | --- |
 | GET | `/` | 查询服务名称、版本和简介 |
 | GET | `/health` | 检查服务是否正常响应 |
-| GET | `/api/v1/models` | 分页查询，返回 `data`、`total`、`page`、`page_size` |
+| GET | `/api/v1/models` | 分页查询，返回 `items`、`total`、`page`、`page_size` |
 | GET | `/api/v1/models/{model_id}` | 按 ID 查询模型详情 |
 | POST | `/api/v1/models` | 新增模型，成功返回 201 和创建的模型 |
 | PATCH | `/api/v1/models/{model_id}` | 更新启用状态，成功返回 200 和更新后的模型 |
@@ -71,11 +71,11 @@ uv run uvicorn app.main:app --reload
 
 列表查询使用 `ModelQuery` 读取 URL 查询参数。新增和启停分别使用 `ModelCreate` 和 `ModelStatusUpdate` 读取 JSON 请求体。
 
-详情、新增和启停成功时返回单个 `ModelResponse`。列表返回 `ModelListResponse`，其中 `data` 是当前页的模型数组，`total` 是符合筛选条件的总条数。没有匹配项时返回空数组。
+详情、新增和启停成功时返回单个 `ModelResponse`。列表返回 `ModelListResponse`，其中 `items` 是当前页的模型数组，`total` 是符合筛选条件的总条数。没有匹配项时返回空数组。
 
 ```json
 {
-  "data": [
+  "items": [
     { "id": "gpt-4o", "name": "GPT-4o", "provider": "openai", "enabled": true }
   ],
   "total": 1,

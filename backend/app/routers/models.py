@@ -35,7 +35,7 @@ def get_models(data: Annotated[ModelQuery, Query()]):
     result = records[start:end]
 
     return ModelListResponse.model_validate({
-        "data": result,
+        "items": result,
         "total":len(records),
         "page":data.page,
         "page_size":data.page_size

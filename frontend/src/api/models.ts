@@ -19,7 +19,7 @@ export type ModelQuery = {
 };
 
 export type ModelListResponse = {
-  data: Model[];
+  items: Model[];
   total: number;
   page: number;
   page_size: number;
