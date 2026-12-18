@@ -70,8 +70,8 @@ class ModelResponse(BaseModel):
     provider: str
     enabled: bool
 
-class ModelListResponse(BaseModel):
-    items: list[ModelResponse]
-    total: int
-    page: int
-    page_size: int
+# class ModelListResponse(BaseModel):
+#     items: list[ModelResponse]
+#     total: int
+#     page: int
+#     page_size: int

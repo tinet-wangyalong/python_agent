@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.core.exception_handlers import register_exception_handlers
 from app.routers.models import router
 
 app = FastAPI(
@@ -9,6 +10,8 @@ app = FastAPI(
 )
 
 app.include_router(router)
+
+register_exception_handlers(app)
 
 
 @app.get("/")

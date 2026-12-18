@@ -1,0 +1,10 @@
+from enum import IntEnum
+
+
+class ErrorCode(IntEnum):
+    SUCCESS = 0
+    VALIDATION_ERROR = 1000
+    HTTP_ERROR = 1001
+    INTERNAL_ERROR = 1005
+    MODEL_NOT_FOUND = 10001
+    MODEL_ALREADY_EXISTS = 10002
